@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VIKXZYMAN - FIX STUCK</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none}
+body{background:#000;color:white;overflow:hidden}
+#game{position:fixed;inset:0}
+#puterHP{position:fixed;inset:0;background:#000;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+#puterHP .hpIcon{font-size:80px;animation:puter 1.5s ease-in-out infinite}
+@keyframes puter{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
+@media (orientation: portrait){ #puterHP{display:flex} }
+#ui{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:10px 14px;background:linear-gradient(to bottom,rgba(0,0,0,.8),transparent);pointer-events:none}
+#ui h1{font-size:17px;font-weight:900}
+#ui h1 span{color:#ff0000}
+#stats{display:flex;gap:6px;align-items:center}
+#stats div{background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.3);border-radius:12px;padding:6px 10px;font-weight:900;font-size:12px}
+#stats b{color:#ffeb3b}
+#pauseBtnTop{pointer-events:auto;width:42px;height:42px;border-radius:50%;border:2px solid white;background:rgba(0,0,0,.6);color:white;font-size:18px}
+#msg{position:fixed;top:62px;left:0;right:0;text-align:center;z-index:10;font-weight:900;font-size:13px;color:#00ff00;pointer-events:none}
+#missionBar{position:fixed;top:86px;left:14px;right:14px;z-index:9;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 12px;font-size:11px;display:flex;justify-content:space-between;pointer-events:none}
+#missionFill{height:6px;background:#333;border-radius:20px;margin-top:6px;overflow:hidden}
+#missionFillInner{height:100%;width:0%;background:linear-gradient(90deg,#00ff00,#ffeb3b);transition:.3s}
+#joy{position:fixed;bottom:16px;left:16px;z-index:20;width:120px;height:120px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.5);border-radius:50%;touch-action:none}
+#stick{position:absolute;width:50px;height:50px;background:white;border-radius:50%;top:35px;left:35px;display:flex;align-items:center;justify-content:center;font-size:18px}
+#btns{position:fixed;bottom:16px;right:16px;z-index:20;display:flex;gap:10px;align-items:flex-end}
+#btns button{width:65px;height:65px;border-radius:50%;border:none;font-weight:900;color:white}
+#jumpBtn{background:#ff0000;font-size:24px}
+#dashBtn{background:#ffeb3b;color:black;width:55px;height:55px;font-size:11px}
+#pauseBtnBawah{background:#333;width:55px;height:55px;font-size:18px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:99;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;overflow-y:auto}
+.overlay.show{display:flex}
+.overlay img{width:90px;height:90px;border-radius:25px;border:3px solid #ff0000}
+.overlay h1{font-size:30px;margin:12px 0 6px}
+.overlay p{color:#aaa;font-size:13px;line-height:1.7;max-width:420px}
+.bigBtn{padding:16px 26px;border:none;border-radius:16px;font-weight:900;font-size:16px;margin-top:10px;width:100%;max-width:320px}
+.card{background:#1a1a1a;border:1px solid #333;border-radius:16px;padding:14px;margin:8px 0;width:100%;max-width:380px;text-align:left}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.skinBtn{width:60px;height:60px;border-radius:50%;border:3px solid #333;font-size:22px}
+.skinBtn.active{border-color:#ffeb3b;box-shadow:0 0 15px #ffeb3b}
+.toggleRow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #222;font-size:13px}
+.toggleRow button{padding:8px 16px;border:none;border-radius:20px;font-weight:900;font-size:12px}
+.toggleRow button.on{background:#00c853;color:white}
+.toggleRow button.off{background:#333;color:#aaa}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;max-width:380px;margin-top:10px}
+.statGrid div{background:#1a1a1a;border:1px solid #333;border-radius:12px;padding:12px;text-align:center}
+.statGrid b{font-size:20px;color:#ffeb3b;display:block}
+.statGrid span{font-size:11px;color:#aaa}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+
+<!-- FIX: ADA TOMBOL SKIP BIAR GA STUCK -->
+<div id="puterHP">
+<div class="hpIcon">📱</div>
+<h1>PUTER HP LU!</h1>
+<p>Enaknya main <b>HP MIRING (LANDSCAPE)</b><br>Puter HP lu jadi tidur →</p>
+<p style="margin-top:12px;font-size:30px">🔄</p>
+<button onclick="document.getElementById('puterHP').style.display='none'; document.getElementById('puterHP').style.setProperty('display','none','important')" style="margin-top:14px;padding:16px 20px;border:none;border-radius:14px;font-weight:900;font-size:15px;background:#ff0000;color:white;width:100%;max-width:320px">▶ TETEP MAIN WALAUPUN TEGAK</button>
+<p style="margin-top:10px;font-size:11px;color:#888">Kalo HP lu kunci rotasi / ga bisa diputer,<br>pencet tombol merah ini, langsung masuk game!</p>
+<button onclick="location.reload()" style="margin-top:10px;padding:10px 16px;border:1px solid #333;border-radius:12px;background:#111;color:#aaa;font-size:12px">↺ COBA LAGI PUTER HP</button>
+</div>
+
+<div id="game"></div>
+
+<div id="ui">
+<h1>VIKXZY<span>MAN</span> 🏙️</h1>
+<div id="stats">
+<div>🪙 <b id="score">0</b></div>
+<div>📏 <b id="jarak">0</b>m</div>
+<div>⚡ <b id="speedTxt">1.0</b></div>
+<div><span id="h1">❤️</span><span id="h2">❤️</span><span id="h3">❤️</span></div>
+<button id="pauseBtnTop" onclick="bukaPause()">⏸️</button>
+</div>
+</div>
+<div id="msg">Lari di kota! Hindarin mobil!</div>
+<div id="missionBar"><div><b id="missionTxt">🎯 MISI: Kumpulin 20 Koin</b><div id="missionFill"><div id="missionFillInner"></div></div></div><div style="color:#00ff00;font-weight:900">+50 🪙</div></div>
+<div id="joy"><div id="stick">🕹️</div></div>
+<div id="btns">
+<button id="dashBtn" onclick="dash()">💨<br>DASH</button>
+<button id="pauseBtnBawah" onclick="bukaPause()">⏸️</button>
+<button id="jumpBtn" onclick="loncatManual()">⬆️</button>
+</div>
+
+<div id="menuUtama" class="overlay show">
+<img src="https://github.com/vikxzy67.png">
+<h1>VIKXZYMAN</h1>
+<p><b>KOTA VIKXZY - FULL GAME v3.0!</b><br>🏙️ Kota realistis • 🚗 Mobil beneran • 🏆 Achievement • 👕 Shop Skin • ⏸️ Pause</p>
+<button class="bigBtn" style="background:#ff0000;color:white" onclick="mulaiGame()">▶ MULAI MAIN</button>
+<button class="bigBtn" style="background:#ffeb3b;color:black" onclick="bukaShop()">👕 SHOP - <span id="koinTotalMenu">0</span> 🪙</button>
+<button class="bigBtn" style="background:#2196F3;color:white" onclick="bukaStatistik()">📊 STATISTIK</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="bukaSetting()">⚙️ SETTING</button>
+<div class="statGrid"><div><b id="bestMenu">0</b><span>SKOR TERBAIK</span></div><div><b id="totalMainMenu">0</b><span>TOTAL MAIN</span></div><div><b id="totalKoinMenu">0</b><span>TOTAL KOIN</span></div><div><b id="jarakJauhMenu">0m</b><span>JARAK TERJAUH</span></div></div>
+</div>
+
+<div id="pauseMenu" class="overlay">
+<h1>⏸️ PAUSE</h1>
+<p>Game di-pause. Santai dulu wok 😂</p>
+<div class="card"><b>📊 Skor Sementara</b><p>Koin: <span id="pauseScore">0</span> • Jarak: <span id="pauseJarak">0</span>m</p></div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupPause()">▶ LANJUT MAIN</button>
+<button class="bigBtn" style="background:#ffeb3b;color:black" onclick="ulangDariPause()">🔄 ULANG</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="keluarKeMenu()">🏠 MENU</button>
+</div>
+
+<div id="settingMenu" class="overlay">
+<h1>⚙️ SETTING</h1>
+<div class="card">
+<div class="toggleRow"><span>🔊 Suara</span><button id="btnSuara" class="on" onclick="toggleSuara()">ON</button></div>
+<div class="toggleRow"><span>📳 Getar</span><button id="btnGetar" class="on" onclick="toggleGetar()">ON</button></div>
+<div class="toggleRow"><span>🌑 Mode Malam</span><button id="btnMalam" class="off" onclick="toggleMalam()">OFF</button></div>
+</div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupSetting()">✅ KEMBALI</button>
+</div>
+
+<div id="shopMenu" class="overlay">
+<h1>👕 SHOP SKIN</h1>
+<p>Koin lu: <b id="koinShop" style="color:#ffeb3b">0</b> 🪙 • Skin: <b id="skinAktifTxt">Merah</b></p>
+<div class="card"><b>🎨 PILIH WARNA JAKET</b><div class="row" id="skinList"></div><p style="margin-top:10px">Merah = Gratis • Lainnya = 100 • Emas = 300 • Pelangi = 500</p></div>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="tutupShop()">✅ KEMBALI</button>
+</div>
+
+<div id="statMenu" class="overlay">
+<h1>📊 STATISTIK</h1>
+<div class="statGrid"><div><b id="statBest">0</b><span>SKOR TERBAIK</span></div><div><b id="statTotalMain">0</b><span>TOTAL MAIN</span></div><div><b id="statTotalKoin">0</b><span>TOTAL KOIN</span></div><div><b id="statJarakJauh">0m</b><span>JARAK TERJAUH</span></div></div>
+<button class="bigBtn" style="background:#333;color:white" onclick="tutupStat()">⬅️ KEMBALI</button>
+</div>
+
+<div id="gameover" class="overlay">
+<h1>💥 KETABRAK MOBIL!</h1>
+<p id="goScore">Koin: 0 • Jarak: 0m</p>
+<p id="goMsg" style="color:#ffeb3b;font-weight:900">Coba lagi!</p>
+<button class="bigBtn" style="background:#00c853;color:white" onclick="mainLagi()">▶ MAIN LAGI</button>
+<button class="bigBtn" style="background:#333;color:white" onclick="keluarKeMenuDariGameOver()">🏠 MENU</button>
+</div>
+
+<script>
+var save = JSON.parse(localStorage.getItem('vikxzy_save_v3') || '{}');
+if(!save.koinTotal) save.koinTotal = 0;
+if(!save.best) save.best = 0;
+if(!save.totalMain) save.totalMain = 0;
+if(!save.totalKoin) save.totalKoin = 0;
+if(!save.jarakJauh) save.jarakJauh = 0;
+if(!save.gameOver) save.gameOver = 0;
+if(!save.misiSelesai) save.misiSelesai = 0;
+if(!save.skin) save.skin = 'merah';
+if(!save.skinsBeli) save.skinsBeli = ['merah'];
+if(!save.suara) save.suara = true;
+if(!save.getar) save.getar = true;
+if(!save.malam) save.malam = false;
+if(!save.sens) save.sens = 5;
+function simpan(){ localStorage.setItem('vikxzy_save_v3', JSON.stringify(save)); updateMenu(); }
+var SKINS = [
+  {id:'merah', nama:'Merah', warna:0xff0000, harga:0, emoji:'🔴'},
+  {id:'biru', nama:'Biru', warna:0x0044ff, harga:100, emoji:'🔵'},
+  {id:'hijau', nama:'Hijau', warna:0x00c853, harga:100, emoji:'🟢'},
+  {id:'hitam', nama:'Hitam', warna:0x111111, harga:100, emoji:'⚫'},
+  {id:'emas', nama:'Emas', warna:0xffd700, harga:300, emoji:'🟡'},
+  {id:'pelangi', nama:'Pelangi', warna:0xff0080, harga:500, emoji:'🌈'}
+];
+function warnaSkin(){ var s = SKINS.find(function(x){ return x.id==save.skin; }); return s ? s.warna : 0xff0000; }
+function updateMenu(){
+  document.getElementById('koinTotalMenu').innerText = save.koinTotal;
+  document.getElementById('bestMenu').innerText = save.best;
+  document.getElementById('totalMainMenu').innerText = save.totalMain;
+  document.getElementById('totalKoinMenu').innerText = save.totalKoin;
+  document.getElementById('jarakJauhMenu').innerText = save.jarakJauh + 'm';
+  document.getElementById('koinShop').innerText = save.koinTotal;
+  var sa = SKINS.find(function(x){ return x.id==save.skin; });
+  document.getElementById('skinAktifTxt').innerText = sa ? sa.nama : 'Merah';
+  document.getElementById('statBest').innerText = save.best;
+  document.getElementById('statTotalMain').innerText = save.totalMain;
+  document.getElementById('statTotalKoin').innerText = save.totalKoin;
+  document.getElementById('statJarakJauh').innerText = save.jarakJauh + 'm';
+  var shopHtml = '';
+  SKINS.forEach(function(s){
+    var aktif = save.skin==s.id;
+    shopHtml += '<button class="skinBtn '+(aktif?'active':'')+'" style="background:#'+s.warna.toString(16).padStart(6,'0')+'" onclick="beliSkin(\''+s.id+'\')">'+s.emoji+'</button>';
+  });
+  document.getElementById('skinList').innerHTML = shopHtml;
+}
+function beliSkin(id){
+  var s = SKINS.find(function(x){ return x.id==id; });
+  if(!s) return;
+  if(save.skinsBeli.indexOf(id)!=-1){ save.skin = id; simpan(); updateWarnaKarakter(); }
+  else {
+    if(save.koinTotal >= s.harga){ save.koinTotal -= s.harga; save.skinsBeli.push(id); save.skin = id; simpan(); alert('Berhasil beli skin '+s.nama+'!'); updateWarnaKarakter(); }
+    else { alert('Koin kurang! Butuh '+s.harga+', lu punya '+save.koinTotal); }
+  }
+}
+var audioCtx = null;
+function bunyi(tipe){
+  if(!save.suara) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    var osc = audioCtx.createOscillator(); var gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if(tipe=='koin'){ osc.frequency.value = 1200; gain.gain.value=0.2; osc.start(); osc.stop(audioCtx.currentTime+0.15); }
+    if(tipe=='loncat'){ osc.frequency.value = 400; osc.type='square'; gain.gain.value=0.1; osc.start(); osc.stop(audioCtx.currentTime+0.15); }
+    if(tipe=='nabrak'){ osc.frequency.value = 100; osc.type='sawtooth'; gain.gain.value=0.3; osc.start(); osc.stop(audioCtx.currentTime+0.3); }
+  }catch(e){}
+}
+function getar(p){ if(!save.getar) return; if(navigator.vibrate) navigator.vibrate(p||30); }
+
+var scene, camera, renderer;
+var playerGroup, playerX = 0, targetX = 0, playerY = 0, velY = 0, diTanah = true;
+var koinList = [], mobilList = [], jalanList = [], gedungList = [], pohonList = [], awanList = [], debuList = [];
+var score = 0, jarak = 0, hp = 3, speed = 0.22, jalanAktif = false, paused = false;
+var lanes = [-3, 0, 3];
+var laneIdx = 1;
+var waktu = 0, lastPindah = 0, waktuMain = 0;
+var tanganKiri, tanganKanan, kakiKiri, kakiKanan, kepalaMesh, badanMesh;
+var misiTarget = 20, misiProgres = 0, misiSelesaiGameIni = false;
+
+function init(){
+  scene = new THREE.Scene();
+  var skyGeo = new THREE.SphereGeometry(100, 20, 20);
+  var skyMat = new THREE.MeshBasicMaterial({color: save.malam ? 0x0a0a2a : 0x87CEEB, side:THREE.BackSide, fog:false});
+  scene.add(new THREE.Mesh(skyGeo, skyMat));
+  scene.fog = new THREE.Fog(save.malam ? 0x0a0a2a : 0x87CEEB, 25, 70);
+  camera = new THREE.PerspectiveCamera(65, window.innerWidth/window.innerHeight, 0.1, 200);
+  camera.position.set(0, 6, 9);
+  scene.add(new THREE.DirectionalLight(0xfff2cc, 1.3));
+  scene.add(new THREE.AmbientLight(0xbbbbbb));
+  renderer = new THREE.WebGLRenderer({antialias:true});
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  document.getElementById('game').appendChild(renderer.domElement);
+  playerGroup = new THREE.Group();
+  badanMesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1.1, 0.6), new THREE.MeshLambertMaterial({color:warnaSkin()}));
+  badanMesh.position.y = 1.15;
+  playerGroup.add(badanMesh);
+  var texLoader = new THREE.TextureLoader();
+  texLoader.crossOrigin = 'anonymous';
+  var kepalaMat = new THREE.MeshLambertMaterial({color:0xffffff});
+  texLoader.load('https://github.com/vikxzy67.png', function(tex){ kepalaMat.map = tex; kepalaMat.needsUpdate = true; });
+  kepalaMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.95, 0.95), kepalaMat);
+  kepalaMesh.position.y = 2.2;
+  playerGroup.add(kepalaMesh);
+  tanganKiri = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.8, 0.28), new THREE.MeshLambertMaterial({color:warnaSkin()}));
+  tanganKiri.position.set(-0.65, 1.15, 0);
+  playerGroup.add(tanganKiri);
+  tanganKanan = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.8, 0.28), new THREE.MeshLambertMaterial({color:warnaSkin()}));
+  tanganKanan.position.set(0.65, 1.15, 0);
+  playerGroup.add(tanganKanan);
+  kakiKiri = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.6, 0.4), new THREE.MeshLambertMaterial({color:0x222222}));
+  kakiKiri.position.set(-0.25, 0.3, 0);
+  playerGroup.add(kakiKiri);
+  kakiKanan = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.6, 0.4), new THREE.MeshLambertMaterial({color:0x222222}));
+  kakiKanan.position.set(0.25, 0.3, 0);
+  playerGroup.add(kakiKanan);
+  scene.add(playerGroup);
+  for(var i=0;i<6;i++){
+    var awan = new THREE.Group();
+    for(var j=0;j<3;j++){ var b = new THREE.Mesh(new THREE.SphereGeometry(1.5, 8, 8), new THREE.MeshLambertMaterial({color:0xffffff, transparent:true, opacity:0.9})); b.position.set(j*1.8-1.8,0,0); awan.add(b); }
+    awan.position.set((Math.random()-0.5)*50, 18, -40);
+    scene.add(awan); awanList.push(awan);
+  }
+  for(var i=0;i<40;i++) buatJalan(i*2);
+  for(var i=0;i<10;i++) spawnKoin();
+  for(var i=0;i<5;i++) spawnMobil(12 + i*14);
+  for(var i=0;i<12;i++) spawnGedung(i);
+  for(var i=0;i<12;i++) spawnPohonLampu(i);
+  animate();
+}
+function updateWarnaKarakter(){ if(!badanMesh) return; var w = warnaSkin(); badanMesh.material.color.setHex(w); tanganKiri.material.color.setHex(w); tanganKanan.material.color.setHex(w); }
+function buatJalan(z){
+  var aspal = new THREE.Mesh(new THREE.BoxGeometry(10, 0.5, 2), new THREE.MeshLambertMaterial({color:0x2b2b2b}));
+  aspal.position.set(0, -0.25, -z); scene.add(aspal); jalanList.push(aspal);
+  var tk = new THREE.Mesh(new THREE.BoxGeometry(2, 0.6, 2), new THREE.MeshLambertMaterial({color:0x999999})); tk.position.set(-6, -0.2, -z); scene.add(tk); jalanList.push(tk);
+  var tk2 = new THREE.Mesh(new THREE.BoxGeometry(2, 0.6, 2), new THREE.MeshLambertMaterial({color:0x999999})); tk2.position.set(6, -0.2, -z); scene.add(tk2); jalanList.push(tk2);
+  if(Math.floor(z/2)%2==0){ var g = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.08, 1.2), new THREE.MeshLambertMaterial({color:0xffffff})); g.position.set(-1.5, 0.05, -z); scene.add(g); jalanList.push(g); var g2 = g.clone(); g2.position.x=1.5; scene.add(g2); jalanList.push(g2); }
+}
+function spawnGedung(idx){
+  var tinggi = 6 + Math.random()*10;
+  var gedung = new THREE.Group();
+  var badanG = new THREE.Mesh(new THREE.BoxGeometry(4, tinggi, 4), new THREE.MeshLambertMaterial({color:0x4a4a4a}));
+  badanG.position.y = tinggi/2; gedung.add(badanG);
+  for(var y=1;y<tinggi-1;y+=1.5){ for(var x=-1.2;x<=1.2;x+=1.2){ var nyala = Math.random()>0.5; var j = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.1), new THREE.MeshLambertMaterial({color: nyala ? 0xffeb3b : 0x222222, emissive: nyala ? 0xffeb3b : 0x000000, emissiveIntensity: nyala ? 0.6 : 0})); j.position.set(x, y, 2.05); gedung.add(j); } }
+  gedung.position.set(idx%2==0 ? -12 : 12, 0, -idx*8);
+  scene.add(gedung); gedungList.push(gedung);
+}
+function spawnPohonLampu(idx){
+  var z = -idx*10 - 5;
+  var batang = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.35, 2.5, 8), new THREE.MeshLambertMaterial({color:0x6b4423})); batang.position.set(-8.5, 1.25, z); scene.add(batang); pohonList.push(batang);
+  var daun = new THREE.Mesh(new THREE.SphereGeometry(1.4, 8, 8), new THREE.MeshLambertMaterial({color:0x1a7a2a})); daun.position.set(-8.5, 3.2, z); scene.add(daun); pohonList.push(daun);
+}
+function spawnKoin(){
+  var geo = new THREE.CylinderGeometry(0.5, 0.5, 0.15, 20);
+  var mat = new THREE.MeshLambertMaterial({color:0xFFD700, emissive:0xFFD700, emissiveIntensity:0.5});
+  var koin = new THREE.Mesh(geo, mat); koin.rotation.x = Math.PI/2;
+  var lane = lanes[Math.floor(Math.random()*3)];
+  koin.position.set(lane, 1, -40 - Math.random()*40);
+  scene.add(koin); koinList.push(koin);
+}
+function spawnMobil(zDepan){
+  var mobil = new THREE.Group();
+  var warnaMobil = [0xff0000, 0xffeb3b, 0x2196F3, 0x00ff00, 0xff9800, 0xffffff][Math.floor(Math.random()*6)];
+  var bodi = new THREE.Mesh(new THREE.BoxGeometry(2, 0.7, 4), new THREE.MeshLambertMaterial({color:warnaMobil})); bodi.position.y = 0.6; mobil.add(bodi);
+  var kabin = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2), new THREE.MeshLambertMaterial({color:0x111111})); kabin.position.set(0, 1.25, -0.2); mobil.add(kabin);
+  var lane = lanes[Math.floor(Math.random()*3)];
+  mobil.position.set(lane, 0, zDepan ? -zDepan : -60 - Math.random()*30);
+  mobil.userData = {kena:false};
+  scene.add(mobil); mobilList.push(mobil);
+}
+function pindahKiri(){ if(laneIdx>0){ laneIdx--; targetX = lanes[laneIdx]; geta
